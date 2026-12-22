@@ -1,0 +1,13 @@
+{
+  "id": "zubairhussain786/trainguard-10m-training-and-hugging-face-export",
+  "title": "TrainGuard 10M Training and Hugging Face Export",
+  "code_file": "trainguard.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": false,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": []
+}
