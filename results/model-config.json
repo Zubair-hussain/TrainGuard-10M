@@ -1,0 +1,43 @@
+{
+  "features": [
+    "loss",
+    "gradient_norm",
+    "gpu_memory_fraction",
+    "gpu_utilization",
+    "cpu_utilization",
+    "step_seconds",
+    "learning_rate",
+    "loss_delta"
+  ],
+  "targets": [
+    "failure_next_10",
+    "oom_next_10",
+    "anomaly",
+    "reproducible",
+    "next_gpu_utilization"
+  ],
+  "window": 16,
+  "mean": [
+    0.9436061938718657,
+    1.537480643698589,
+    0.53538190485432,
+    0.6632623848775011,
+    0.4499800468875842,
+    0.1862916938778041,
+    0.005049333466264397,
+    -0.013706835977316381
+  ],
+  "std": [
+    0.7911413579463168,
+    1.6846433366950664,
+    0.16587782109384824,
+    0.13008113055383325,
+    0.12001021337881214,
+    0.06660631926652466,
+    0.0028676552803650595,
+    0.11559883423002727
+  ],
+  "parameters": 1484293,
+  "architecture": "Conv1d + 2-layer GRU",
+  "seed": 42
+}
