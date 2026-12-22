@@ -1,0 +1,81 @@
+{
+  "windows": 60000,
+  "classification": {
+    "failure_next_10": {
+      "positive_rate": 0.03581666666666666,
+      "always_positive": {
+        "f1": 0.06915638224267487,
+        "accuracy": 0.03581666666666672
+      },
+      "always_negative": {
+        "f1": 0.0,
+        "accuracy": 0.9641833333333334
+      },
+      "single_feature_threshold": {
+        "feature": "step_seconds",
+        "side": "above",
+        "cutoff": 0.23673030421137814,
+        "f1": 0.33047210300429186,
+        "accuracy": 0.8596
+      }
+    },
+    "oom_next_10": {
+      "positive_rate": 0.019633333333333332,
+      "always_positive": {
+        "f1": 0.038510575697146034,
+        "accuracy": 0.01963333333333328
+      },
+      "always_negative": {
+        "f1": 0.0,
+        "accuracy": 0.9803666666666667
+      },
+      "single_feature_threshold": {
+        "feature": "gpu_memory_fraction",
+        "side": "above",
+        "cutoff": 0.7603829681873323,
+        "f1": 0.2996914940502424,
+        "accuracy": 0.92055
+      }
+    },
+    "anomaly": {
+      "positive_rate": 0.024683333333333335,
+      "always_positive": {
+        "f1": 0.04817748572729787,
+        "accuracy": 0.02468333333333328
+      },
+      "always_negative": {
+        "f1": 0.0,
+        "accuracy": 0.9753166666666666
+      },
+      "single_feature_threshold": {
+        "feature": "gradient_norm",
+        "side": "above",
+        "cutoff": 7.475788044929505,
+        "f1": 0.542110358180058,
+        "accuracy": 0.9842333333333333
+      }
+    },
+    "reproducible": {
+      "positive_rate": 0.7111,
+      "always_positive": {
+        "f1": 0.8311612413067617,
+        "accuracy": 0.7111000000000001
+      },
+      "always_negative": {
+        "f1": 0.0,
+        "accuracy": 0.28890000000000005
+      },
+      "single_feature_threshold": {
+        "feature": "loss",
+        "side": "above",
+        "cutoff": 0.009999999776482582,
+        "f1": 0.8311612413067617,
+        "accuracy": 0.7111000000000001
+      }
+    }
+  },
+  "next_gpu_utilization_mae": {
+    "validation_median": 0.10405556857585907,
+    "persistence": 0.11287117749452591
+  }
+}
