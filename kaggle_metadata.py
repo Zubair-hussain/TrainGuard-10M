@@ -5,10 +5,8 @@ from pathlib import Path
 FOLDER = Path('kaggle/dataset')
 DOCS = 'https://zubair-hussain.github.io/TrainGuard-10M/'
 
+# Same order as the Parquet files.
 COLUMNS = [
-    ('run_id', 'numeric', 'Simulated training run, 0 to 99999. Use it to group rows, not as a model input.'),
-    ('step', 'numeric', 'Training step within the run, 0 to 99. Not a model input.'),
-    ('source', 'string', 'Always "synthetic". Not a model input.'),
     ('loss', 'numeric', 'Simulated training loss, at least 0.01.'),
     ('gradient_norm', 'numeric', 'Simulated size of the gradient vector. Rises before divergence and jumps on anomalies.'),
     ('gpu_memory_fraction', 'numeric', 'Share of GPU memory in use, 0 to 1. Rises before out-of-memory events.'),
@@ -17,6 +15,9 @@ COLUMNS = [
     ('step_seconds', 'numeric', 'Duration of the training step in seconds.'),
     ('learning_rate', 'numeric', 'Optimizer learning rate, constant within a run.'),
     ('loss_delta', 'numeric', 'Loss minus the previous step\'s loss. Zero at step 0.'),
+    ('run_id', 'numeric', 'Simulated training run, 0 to 99999. Use it to group rows, not as a model input.'),
+    ('step', 'numeric', 'Training step within the run, 0 to 99. Not a model input.'),
+    ('source', 'string', 'Always "synthetic". Not a model input.'),
     ('failure_next_10', 'numeric', 'Target: 1 if a failure happens in the next 10 steps, otherwise 0.'),
     ('oom_next_10', 'numeric', 'Target: 1 if an out-of-memory failure happens in the next 10 steps, otherwise 0.'),
     ('anomaly', 'numeric', 'Target: 1 if a gradient spike was injected at this step, otherwise 0.'),
@@ -36,6 +37,8 @@ FILES = {
     'training/trainguard.ipynb': 'Notebook that trains TrainGuard-v1 on this dataset.',
     'notebooks/train_export_model.ipynb': 'Notebook that trains and exports TrainGuard-v1.',
 }
+
+COLUMN_TABLE = '\n'.join(f'| `{name}` | {text} |' for name, _, text in COLUMNS)
 
 DESCRIPTION = f'''# TrainGuard-10M: synthetic ML training telemetry
 
@@ -63,6 +66,12 @@ Created and maintained by Zubair Hussain.
 | `anomaly` | Gradient anomaly detection | 2.50% |
 | `reproducible` | Run-level classification | 71.01% |
 | `next_gpu_utilization` | GPU utilization forecasting | n/a |
+
+## Column guide
+
+| Column | Meaning |
+|---|---|
+{COLUMN_TABLE}
 
 ## Model results
 
