@@ -20,6 +20,7 @@ TrainGuard-10M is an open benchmark for predicting problems in machine learning 
 | Dataset | [Hugging Face](https://huggingface.co/datasets/zubairH123/TrainGuard-10M) · [Kaggle](https://www.kaggle.com/datasets/zubairhussain786/trainguard-10m) |
 | Trained model | [TrainGuard-v1 on Hugging Face](https://huggingface.co/zubairH123/TrainGuard-v1) |
 | Training notebook | [Kaggle](https://www.kaggle.com/code/zubairhussain786/trainguard-10m-training-and-hugging-face-export) |
+| Results notebook | [Scores, charts and parameters](https://github.com/Zubair-hussain/TrainGuard-10M/blob/main/kaggle/results/trainguard-results.ipynb) |
 | Source code | [GitHub](https://github.com/Zubair-hussain/TrainGuard-10M) |
 
 ## Test results at a glance
