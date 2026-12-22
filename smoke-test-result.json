@@ -1,0 +1,6 @@
+{
+  "passed": true,
+  "parameters": 1484293,
+  "test_windows": 12,
+  "note": "Pipeline smoke test only; not a full training benchmark."
+}
