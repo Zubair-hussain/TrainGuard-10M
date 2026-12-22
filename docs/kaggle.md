@@ -1,0 +1,33 @@
+---
+title: Train on Kaggle
+description: Train the TrainGuard model on a free Kaggle GPU, export SafeTensors weights and collect the results automatically.
+---
+# Train on Kaggle
+
+The [public notebook](https://www.kaggle.com/code/zubairhussain786/trainguard-10m-training-and-hugging-face-export) downloads the dataset, trains for 10 epochs, scores the test split and exports the weights.
+
+## In the browser
+
+1. Open the notebook and choose **Copy & Edit**.
+2. Turn on a GPU and Internet access.
+3. Run all cells.
+
+To upload directly to Hugging Face, add a Kaggle Secret named `HF_TOKEN` with write access. Without it, the files stay in the notebook output.
+
+## From the command line
+
+Set up [Kaggle credentials](https://github.com/Kaggle/kaggle-cli), then:
+
+```bash
+python prepare_notebook.py --username YOUR_KAGGLE_USERNAME
+python publish.py kaggle-train --username YOUR_KAGGLE_USERNAME
+python watch_training.py --username YOUR_KAGGLE_USERNAME
+```
+
+`watch_training.py` checks every 30 seconds for up to eight hours. When training finishes, it downloads the export and publishes it with your local Hugging Face login. Keep the computer on. To do that step yourself, run:
+
+```bash
+python collect_model.py --username YOUR_KAGGLE_USERNAME
+```
+
+`prepare_notebook.py` copies the source files into the notebook. Run it again after changing `generate.py`, `model.py`, `train.py` or `LICENSE`.
