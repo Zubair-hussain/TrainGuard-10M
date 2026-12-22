@@ -36,8 +36,11 @@ The page text, tags, cover image and column descriptions live in `kaggle/dataset
 
 ```bash
 python kaggle_metadata.py
-kaggle datasets metadata --update -p kaggle/dataset zubairhussain786/trainguard-10m
+cd kaggle/dataset
+kaggle datasets metadata --update -p . zubairhussain786/trainguard-10m
 ```
+
+Run it from inside the folder: Kaggle's client fails on Windows when the path contains a forward slash.
 
 If you fork the project, change the dataset name in `kaggle_metadata.py` and in this command.
 
