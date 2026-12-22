@@ -1,0 +1,21 @@
+name: Bug report
+description: Something in the code, data or documentation is wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the command and full error. Remove any tokens.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Python, PyTorch and operating system versions
