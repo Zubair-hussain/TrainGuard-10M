@@ -13,6 +13,7 @@ description: What every Python file in the TrainGuard-10M repository does, with 
 | `baselines.py` | Score simple rules | `--data`, `--out` |
 | `smoke_test.py` | Quick end-to-end check on real shards | None |
 | `prepare_notebook.py` | Build the Kaggle notebook | `--username` |
+| `kaggle_metadata.py` | Build tags, description, and file and column descriptions for Kaggle | None |
 | `publish.py` | Publish data or start Kaggle training | Target, `--username` |
 | `collect_model.py` | Download and publish a finished model | `--username` |
 | `watch_training.py` | Wait for Kaggle, then collect | `--username` |
