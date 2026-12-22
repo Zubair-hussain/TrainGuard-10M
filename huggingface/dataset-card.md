@@ -31,7 +31,7 @@ configs:
 
 ![TrainGuard-10M cover](https://zubair-hussain.github.io/TrainGuard-10M/cover.png)
 
-**10 million rows of synthetic machine learning training telemetry** for failure prediction, out-of-memory (OOM) prediction, anomaly detection and GPU utilization forecasting. Created and maintained by Zubair Hussain.
+**10 million rows of synthetic machine learning training telemetry** for failure prediction, out-of-memory (OOM) prediction, anomaly detection and GPU utilization forecasting. Created and maintained by [Zubair Hussain](https://zubairhussain.xyz).
 
 **[Read the full documentation](https://zubair-hussain.github.io/TrainGuard-10M/)** · [GitHub](https://github.com/Zubair-hussain/TrainGuard-10M) · [Trained model](https://huggingface.co/zubairH123/TrainGuard-v1) · [Kaggle](https://www.kaggle.com/datasets/zubairhussain786/trainguard-10m)
 
