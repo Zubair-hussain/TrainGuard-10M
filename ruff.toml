@@ -1,0 +1,6 @@
+[lint]
+select = ["E9", "F"]
+
+[lint.per-file-ignores]
+# Kept identical to the copy published with the weights and in the notebook.
+"model.py" = ["F401"]
