@@ -1,0 +1,15 @@
+{
+  "id": "zubairhussain786/trainguard-v1-accuracy-f1-and-parameters",
+  "title": "TrainGuard-v1 Accuracy F1 and Parameters",
+  "code_file": "trainguard-results.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": false,
+  "enable_gpu": false,
+  "enable_internet": true,
+  "dataset_sources": [
+    "zubairhussain786/trainguard-10m"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}
