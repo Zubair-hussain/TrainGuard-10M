@@ -30,4 +30,17 @@ python watch_training.py --username YOUR_KAGGLE_USERNAME
 python collect_model.py --username YOUR_KAGGLE_USERNAME
 ```
 
+## Update the dataset page
+
+The page text, tags, cover image and column descriptions live in `kaggle/dataset/`:
+
+```bash
+python kaggle_metadata.py
+kaggle datasets metadata --update -p kaggle/dataset zubairhussain786/trainguard-10m
+```
+
+If you fork the project, change the dataset name in `kaggle_metadata.py` and in this command.
+
+## Keep the notebook in sync
+
 `prepare_notebook.py` copies the source files into the notebook. Run it again after changing `generate.py`, `model.py`, `train.py` or `LICENSE`.
