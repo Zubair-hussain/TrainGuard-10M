@@ -3,6 +3,7 @@ license: apache-2.0
 language:
 - en
 library_name: pytorch
+pipeline_tag: tabular-classification
 datasets:
 - zubairH123/TrainGuard-10M
 metrics:
@@ -26,7 +27,7 @@ tags:
 
 **[Read the full documentation](https://zubair-hussain.github.io/TrainGuard-10M/)** · [GitHub](https://github.com/Zubair-hussain/TrainGuard-10M) · [Dataset](https://huggingface.co/datasets/zubairH123/TrainGuard-10M) · [Kaggle](https://www.kaggle.com/datasets/zubairhussain786/trainguard-10m)
 
-Created and maintained by Zubair Hussain.
+Created and maintained by [Zubair Hussain](https://zubairhussain.xyz).
 
 TrainGuard-v1 is a **1,484,293-parameter** PyTorch temporal model trained on
 [TrainGuard-10M](https://huggingface.co/datasets/zubairH123/TrainGuard-10M).
@@ -34,6 +35,12 @@ Architecture: `Conv1d(8 → 128) + GELU + 2-layer GRU(128 → 384) + Linear(384 
 
 Conv1d + GRU trained on TrainGuard-10M synthetic telemetry.
 Simulation results do not establish performance on real training runs.
+
+## Output labels
+
+The configuration exposes labels `0 FAILURE_NEXT_10`, `1 OOM_NEXT_10`,
+`2 ANOMALY`, `3 REPRODUCIBLE`, and `4 NEXT_GPU_UTILIZATION`. Apply sigmoid to
+the first four classification logits; the fifth output is a regression value.
 
 ## Files
 
