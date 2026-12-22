@@ -1,0 +1,90 @@
+site_name: TrainGuard-10M
+site_url: https://zubair-hussain.github.io/TrainGuard-10M/
+site_description: Open dataset of 10 million synthetic ML training telemetry rows with a PyTorch model for failure, OOM and anomaly prediction.
+site_author: Zubair Hussain
+repo_url: https://github.com/Zubair-hussain/TrainGuard-10M
+repo_name: Zubair-hussain/TrainGuard-10M
+edit_uri: edit/main/docs/
+copyright: Copyright 2026 Zubair Hussain. Apache-2.0.
+
+theme:
+  name: material
+  custom_dir: overrides
+  icon:
+    logo: material/shield-check
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.sections
+    - navigation.footer
+    - navigation.top
+    - search.suggest
+    - content.code.copy
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.highlight
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+extra_javascript:
+  - math.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
+
+validation:
+  links:
+    anchors: warn
+
+nav:
+  - Home: index.md
+  - Getting started: getting-started.md
+  - Data:
+      - Dataset card: dataset.md
+      - Simulator: simulator.md
+      - Features: features.md
+      - Targets: targets.md
+      - Splits and leakage: splits-and-leakage.md
+      - Verification: verification.md
+  - Model:
+      - Architecture: model-architecture.md
+      - Training: training.md
+      - Evaluation: evaluation.md
+      - Baselines: baselines.md
+      - Inference: inference.md
+  - Guides:
+      - Train on Kaggle: kaggle.md
+      - Publishing: publishing.md
+      - Testing: testing.md
+      - Script reference: scripts.md
+  - Research:
+      - Reproducibility: reproducibility.md
+      - Limitations: limitations.md
+      - Glossary: glossary.md
+      - FAQ: faq.md
+      - References: references.md
