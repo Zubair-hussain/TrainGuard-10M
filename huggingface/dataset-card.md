@@ -60,6 +60,25 @@ print(next(iter(rows)))
 | `reproducible` | Simulated run-level label | 71.01% |
 | `next_gpu_utilization` | GPU utilization at the next step | n/a |
 
+## Coverage
+
+| Field | Value |
+|---|---|
+| Temporal coverage | 21 December 2026, the date the data was generated. It is not a period of real measurements |
+| Geospatial coverage | Worldwide. Simulated data describes no real location |
+
+## Collection methodology
+
+All data is computer-generated. No real training runs, hardware or people were measured.
+
+1. `generate.py` simulates 100,000 training runs of 100 steps each with NumPy, using fixed seed 42.
+2. About 35% of runs are assigned a failure event, either an out-of-memory failure or a divergence. Signals such as GPU memory, loss and gradient norm change in the steps before it.
+3. Gradient spikes are injected at about 2.5% of steps.
+4. Failure and anomaly labels come from these simulated events. `reproducible` is drawn at random, with a lower chance for runs assigned a failure event.
+5. Whole runs are split into train, validation and test, so no run appears in two splits.
+
+**Sources:** [generator code](https://github.com/Zubair-hussain/TrainGuard-10M/blob/main/generate.py) and [simulator rules](https://zubair-hussain.github.io/TrainGuard-10M/simulator/).
+
 ## Use it correctly
 
 - Rows are ordered by `run_id`, then `step`. Never split rows from one run across partitions.
@@ -87,6 +106,10 @@ See the [dataset card](https://zubair-hussain.github.io/TrainGuard-10M/dataset/)
   url    = {https://github.com/Zubair-hussain/TrainGuard-10M}
 }
 ```
+
+The [Kaggle copy](https://www.kaggle.com/datasets/zubairhussain786/trainguard-10m) has the DOI [10.34740/KAGGLE/DSV/24760624](https://doi.org/10.34740/KAGGLE/DSV/24760624).
+
+**Related work:** the [TrainGuard-v1](https://huggingface.co/zubairH123/TrainGuard-v1) model trained on this data uses the GRU from [Cho et al. (2014)](https://arxiv.org/abs/1406.1078). See all [references](https://zubair-hussain.github.io/TrainGuard-10M/references/).
 
 ## License
 
