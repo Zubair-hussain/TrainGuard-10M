@@ -7,6 +7,8 @@
 [![Model on Hugging Face](https://img.shields.io/badge/model-TrainGuard--v1-yellow)](https://huggingface.co/zubairH123/TrainGuard-v1)
 [![Dataset on Kaggle](https://img.shields.io/badge/dataset-Kaggle-20BEFF)](https://www.kaggle.com/datasets/zubairhussain786/trainguard-10m)
 
+![TrainGuard-10M: Reliable ML ships with telemetry](docs/cover.png)
+
 TrainGuard-10M is an open dataset of **10 million synthetic telemetry rows** from 100,000 simulated machine learning training runs. It comes with a **PyTorch Conv1d + GRU model** that predicts training failures, out-of-memory (OOM) events, gradient anomalies and GPU utilization.
 
 > [!IMPORTANT]
@@ -42,7 +44,7 @@ Scores on 60,000 test windows from 10,000 runs the model never saw:
 | Run reproducibility | F1 | 0.822 | **0.831** |
 | Next-step GPU utilization | MAE (lower is better) | **0.080** | 0.104 |
 
-The model does not beat always answering "yes" on reproducibility, because that label is mostly random by design. See [Baselines](docs/baselines.md).
+The model does not beat always answering "yes" on reproducibility, because that label is mostly random by design. See [Baselines](docs/baselines.md), or the [results notebook](kaggle/results/trainguard-results.ipynb) for every score, chart and layer size.
 
 ## Quick start
 
@@ -127,7 +129,10 @@ prepare_notebook.py    Build the Kaggle notebook
 publish.py             Publish to Hugging Face and Kaggle
 collect_model.py       Download and publish a finished model
 watch_training.py      Monitor Kaggle training
-kaggle/                Notebook and its metadata
+kaggle_metadata.py     Build the Kaggle dataset page
+kaggle/                Training and results notebooks, dataset page
+huggingface/           Dataset and model cards
+assets/                Cover image source
 results/               Metrics, baselines, config and data hashes
 tests/                 Automated tests
 docs/                  Documentation site
