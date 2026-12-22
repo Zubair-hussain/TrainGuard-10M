@@ -45,6 +45,8 @@ Run it from inside the folder: Kaggle's client fails on Windows when the path co
 !!! warning "This clears column descriptions"
     The command updates everything except column descriptions, and it removes any already on the page. Add them again on the website afterwards: open `data/train/part-00000.parquet` in the Data Explorer, show all 17 columns, and choose **Edit file description**. Describing one file was enough to clear Kaggle's reminder.
 
+Use at most 5 tags. With 6, the page shows them all but the usability score counts none.
+
 If you fork the project, change the dataset name in `kaggle_metadata.py` and in this command.
 
 ## Keep the notebook in sync
