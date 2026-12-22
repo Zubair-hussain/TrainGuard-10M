@@ -24,7 +24,7 @@ Created and maintained by [Zubair Hussain](https://zubairhussain.xyz).
 |---|---|---|
 | **Dataset:** TrainGuard-10M | [zubairH123/TrainGuard-10M](https://huggingface.co/datasets/zubairH123/TrainGuard-10M) | [zubairhussain786/trainguard-10m](https://www.kaggle.com/datasets/zubairhussain786/trainguard-10m) |
 | **Model:** TrainGuard-v1 | [zubairH123/TrainGuard-v1](https://huggingface.co/zubairH123/TrainGuard-v1) | [Results notebook](https://www.kaggle.com/code/zubairhussain786/trainguard-v1-accuracy-f1-and-parameters) |
-| **Discussion** | [Model community](https://huggingface.co/zubairH123/TrainGuard-v1/discussions) | [Can you beat 0.958 F1?](https://www.kaggle.com/datasets/zubairhussain786/trainguard-10m/discussion/771346) |
+| **Discussion** | [Model community](https://huggingface.co/zubairH123/TrainGuard-v1/discussions) | [Dataset discussion](https://www.kaggle.com/datasets/zubairhussain786/trainguard-10m/discussion) |
 
 ## Table of contents
 
@@ -57,7 +57,7 @@ Scores on 60,000 test windows from 10,000 runs the model never saw:
 | Run reproducibility | F1 | 0.822 | **0.831** |
 | Next-step GPU utilization | MAE (lower is better) | **0.080** | 0.104 |
 
-The model does not beat always answering "yes" on reproducibility, because that label is mostly random by design. See [Baselines](docs/baselines.md), or the [results notebook on Kaggle](https://www.kaggle.com/code/zubairhussain786/trainguard-v1-accuracy-f1-and-parameters) for every score, chart and layer size. Beat a score? [Share it in the discussion](https://www.kaggle.com/datasets/zubairhussain786/trainguard-10m/discussion/771346).
+The model does not beat always answering "yes" on reproducibility, because that label is mostly random by design. See [Baselines](docs/baselines.md), or the [results notebook on Kaggle](https://www.kaggle.com/code/zubairhussain786/trainguard-v1-accuracy-f1-and-parameters) for every score, chart and layer size. Beat a score? [Share it in the discussion](https://www.kaggle.com/datasets/zubairhussain786/trainguard-10m/discussion).
 
 ## Quick start
 
