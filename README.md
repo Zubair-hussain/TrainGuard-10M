@@ -11,6 +11,8 @@
 
 TrainGuard-10M is an open dataset of **10 million synthetic telemetry rows** from 100,000 simulated machine learning training runs. It comes with a **PyTorch Conv1d + GRU model** that predicts training failures, out-of-memory (OOM) events, gradient anomalies and GPU utilization.
 
+Created and maintained by [Zubair Hussain](https://zubairhussain.xyz).
+
 > [!IMPORTANT]
 > All data is simulated. The scores show how well the model learns this simulator, not how it performs on real training jobs.
 
@@ -21,6 +23,8 @@ TrainGuard-10M is an open dataset of **10 million synthetic telemetry rows** fro
 - [Results](#results)
 - [Quick start](#quick-start)
 - [Dataset](#dataset)
+- [Coverage](#coverage)
+- [Collection methodology](#collection-methodology)
 - [Prediction targets](#prediction-targets)
 - [Model](#model)
 - [How the pipeline works](#how-the-pipeline-works)
@@ -84,6 +88,25 @@ The eight features are `loss`, `gradient_norm`, `gpu_memory_fraction`, `gpu_util
 
 The data files are hosted on [Hugging Face](https://huggingface.co/datasets/zubairH123/TrainGuard-10M) and [Kaggle](https://www.kaggle.com/datasets/zubairhussain786/trainguard-10m), not in this repository.
 
+## Coverage
+
+| Field | Value |
+|---|---|
+| Temporal coverage | 21 December 2026, the date the data was generated. It is not a period of real measurements |
+| Geospatial coverage | Worldwide. Simulated data describes no real location |
+
+## Collection methodology
+
+All data is computer-generated. No real training runs, hardware or people were measured.
+
+1. [`generate.py`](generate.py) simulates 100,000 training runs of 100 steps each with NumPy, using fixed seed 42.
+2. About 35% of runs are assigned a failure event, either an out-of-memory failure or a divergence. Signals such as GPU memory, loss and gradient norm change in the steps before it.
+3. Gradient spikes are injected at about 2.5% of steps.
+4. Failure and anomaly labels come from these simulated events. `reproducible` is drawn at random, with a lower chance for runs assigned a failure event.
+5. Whole runs are split into train, validation and test, so no run appears in two splits.
+
+The [simulator page](docs/simulator.md) has the exact rules.
+
 ## Prediction targets
 
 | Target | Type | Question |
@@ -102,7 +125,13 @@ TrainGuard-v1 has 1,484,293 parameters. It reads 16 steps of eight features:
 Conv1d(8 → 128) → GELU → 2-layer GRU(384) → Linear(5 outputs)
 ```
 
-It was trained for 10 epochs with AdamW. Validation loss selected the checkpoint, and the test set was scored once.
+- **Windows:** six non-overlapping 16-step windows per run. No window crosses a run boundary.
+- **Normalization:** mean and standard deviation from training rows only.
+- **Optimization:** AdamW, learning rate 3e-4, batch size 512, 10 epochs, gradient norm clipped at 1.0, seed 42.
+- **Loss:** binary cross-entropy for the four classification targets plus mean squared error for GPU utilization.
+- **Selection:** the epoch with the lowest validation loss. The test split was scored once, after selection.
+
+See the [training guide](docs/training.md).
 
 ## How the pipeline works
 
@@ -188,6 +217,17 @@ Stronger baselines, more seeds and real-data validation would help most. See [CO
   url    = {https://github.com/Zubair-hussain/TrainGuard-10M}
 }
 ```
+
+The [Kaggle copy](https://www.kaggle.com/datasets/zubairhussain786/trainguard-10m) has the DOI [10.34740/KAGGLE/DSV/24760624](https://doi.org/10.34740/KAGGLE/DSV/24760624).
+
+Methods used, by authors not affiliated with this project:
+
+- GRU: [Cho et al. (2014)](https://arxiv.org/abs/1406.1078)
+- GELU: [Hendrycks and Gimpel (2016)](https://arxiv.org/abs/1606.08415)
+- AdamW: [Loshchilov and Hutter (2017)](https://arxiv.org/abs/1711.05101)
+- Gradient norm clipping: [Pascanu et al. (2012)](https://arxiv.org/abs/1211.5063)
+
+The [references page](docs/references.md) has the full list.
 
 ## License
 
