@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: If you use this dataset, model or code, please cite it as below.
+title: "TrainGuard-10M: Synthetic Machine Learning Training Telemetry"
+type: dataset
+authors:
+  - family-names: Hussain
+    given-names: Zubair
+version: 1.0.0
+date-released: "2026-12-22"
+license: Apache-2.0
+url: "https://zubair-hussain.github.io/TrainGuard-10M/"
+repository-code: "https://github.com/Zubair-hussain/TrainGuard-10M"
+keywords:
+  - synthetic dataset
+  - training telemetry
+  - failure prediction
+  - anomaly detection
+  - time series
