@@ -44,7 +44,7 @@ Scores on 60,000 test windows from 10,000 runs the model never saw:
 | Run reproducibility | F1 | 0.822 | **0.831** |
 | Next-step GPU utilization | MAE (lower is better) | **0.080** | 0.104 |
 
-The model does not beat always answering "yes" on reproducibility, because that label is mostly random by design. See [Baselines](docs/baselines.md), or the [results notebook](kaggle/results/trainguard-results.ipynb) for every score, chart and layer size.
+The model does not beat always answering "yes" on reproducibility, because that label is mostly random by design. See [Baselines](docs/baselines.md), or the [results notebook on Kaggle](https://www.kaggle.com/code/zubairhussain786/trainguard-v1-accuracy-f1-and-parameters) for every score, chart and layer size. Beat a score? [Share it in the discussion](https://www.kaggle.com/datasets/zubairhussain786/trainguard-10m/discussion/771346).
 
 ## Quick start
 
