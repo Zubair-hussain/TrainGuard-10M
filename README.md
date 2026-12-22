@@ -18,8 +18,17 @@ Created and maintained by [Zubair Hussain](https://zubairhussain.xyz).
 
 **[Read the documentation](https://zubair-hussain.github.io/TrainGuard-10M/)**
 
+## Dataset and model links
+
+| Resource | Hugging Face | Kaggle |
+|---|---|---|
+| **Dataset:** TrainGuard-10M | [zubairH123/TrainGuard-10M](https://huggingface.co/datasets/zubairH123/TrainGuard-10M) | [zubairhussain786/trainguard-10m](https://www.kaggle.com/datasets/zubairhussain786/trainguard-10m) |
+| **Model:** TrainGuard-v1 | [zubairH123/TrainGuard-v1](https://huggingface.co/zubairH123/TrainGuard-v1) | [Results notebook](https://www.kaggle.com/code/zubairhussain786/trainguard-v1-accuracy-f1-and-parameters) |
+| **Discussion** | [Model community](https://huggingface.co/zubairH123/TrainGuard-v1/discussions) | [Can you beat 0.958 F1?](https://www.kaggle.com/datasets/zubairhussain786/trainguard-10m/discussion/771346) |
+
 ## Table of contents
 
+- [Dataset and model links](#dataset-and-model-links)
 - [Results](#results)
 - [Quick start](#quick-start)
 - [Dataset](#dataset)
@@ -119,7 +128,7 @@ The [simulator page](docs/simulator.md) has the exact rules.
 
 ## Model
 
-TrainGuard-v1 has 1,484,293 parameters. It reads 16 steps of eight features:
+[TrainGuard-v1](https://huggingface.co/zubairH123/TrainGuard-v1) has 1,484,293 parameters. It reads 16 steps of eight features:
 
 ```text
 Conv1d(8 → 128) → GELU → 2-layer GRU(384) → Linear(5 outputs)
