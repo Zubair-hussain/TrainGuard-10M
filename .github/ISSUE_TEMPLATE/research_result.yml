@@ -1,0 +1,26 @@
+name: Research result
+description: Share a new baseline, model or replication
+labels: [research]
+body:
+  - type: textarea
+    id: result
+    attributes:
+      label: Method and scores
+      description: Give F1 for each class and MAE for GPU utilization.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Code, command and seeds
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I did not tune on the test split
+          required: true
+        - label: I said whether the data is simulated or real
+          required: true
