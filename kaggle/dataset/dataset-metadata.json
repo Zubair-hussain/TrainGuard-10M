@@ -2,7 +2,7 @@
  "id": "zubairhussain786/trainguard-10m",
  "title": "TrainGuard-10M Synthetic Training Telemetry",
  "subtitle": "10M rows for ML failure, OOM and anomaly prediction with GPU metrics",
- "description": "# TrainGuard-10M: synthetic ML training telemetry\n\n**10 million rows of machine learning training telemetry for failure prediction, out-of-memory (OOM) prediction, anomaly detection and GPU utilization forecasting.**\n\nCreated and maintained by Zubair Hussain.\n\n**[Read the full documentation](https://zubair-hussain.github.io/TrainGuard-10M/)** | [GitHub code](https://github.com/Zubair-hussain/TrainGuard-10M) | [Trained PyTorch model](https://huggingface.co/zubairH123/TrainGuard-v1) | [Hugging Face dataset](https://huggingface.co/datasets/zubairH123/TrainGuard-10M)\n\n> All data is simulated. It is not real hardware telemetry, and scores do not show performance on real training jobs.\n\n## What is inside\n\n- 100,000 simulated training runs of 100 steps each\n- 8 telemetry features: loss, gradient norm, GPU memory, GPU utilization, CPU utilization, step time, learning rate and loss change\n- 4 classification targets and 1 regression target\n- 100 Parquet files, split 80/10/10 into train, validation and test by whole run\n\n## Targets\n\n| Column | Task | Positive rows |\n|---|---|---:|\n| `failure_next_10` | Failure prediction, 10 steps ahead | 3.25% |\n| `oom_next_10` | OOM prediction, 10 steps ahead | 1.78% |\n| `anomaly` | Gradient anomaly detection | 2.50% |\n| `reproducible` | Run-level classification | 71.01% |\n| `next_gpu_utilization` | GPU utilization forecasting | n/a |\n\n## Model results\n\nTrainGuard-v1 (Conv1d + GRU, 1,484,293 parameters) on 60,000 held-out test windows:\n\n| Task | TrainGuard-v1 | Best simple baseline |\n|---|---:|---:|\n| Failure (F1) | 0.958 | 0.330 |\n| OOM (F1) | 0.934 | 0.300 |\n| Anomaly (F1) | 1.000 | 0.542 |\n| Reproducibility (F1) | 0.822 | 0.831 |\n| Next GPU utilization (MAE, lower is better) | 0.080 | 0.104 |\n\nThe model does not beat the baseline on reproducibility, because that label is mostly random by design.\n\n## How to use it correctly\n\n- Keep the provided splits. Rows from one run must never appear in two splits.\n- Use only the 8 feature columns as inputs, never `run_id`, `step`, `source` or a target.\n- Report F1, not only accuracy. Failures are rare.\n- Rows after a failure are counterfactual: a real run would have stopped.\n\n## License\n\nApache-2.0.\n",
+ "description": "# TrainGuard-10M: synthetic ML training telemetry\n\n**10 million rows of machine learning training telemetry for failure prediction, out-of-memory (OOM) prediction, anomaly detection and GPU utilization forecasting.**\n\nCreated and maintained by Zubair Hussain.\n\n**[Read the full documentation](https://zubair-hussain.github.io/TrainGuard-10M/)** | [GitHub code](https://github.com/Zubair-hussain/TrainGuard-10M) | [Trained PyTorch model](https://huggingface.co/zubairH123/TrainGuard-v1) | [Hugging Face dataset](https://huggingface.co/datasets/zubairH123/TrainGuard-10M)\n\n> All data is simulated. It is not real hardware telemetry, and scores do not show performance on real training jobs.\n\n## What is inside\n\n- 100,000 simulated training runs of 100 steps each\n- 8 telemetry features: loss, gradient norm, GPU memory, GPU utilization, CPU utilization, step time, learning rate and loss change\n- 4 classification targets and 1 regression target\n- 100 Parquet files, split 80/10/10 into train, validation and test by whole run\n\n## Targets\n\n| Column | Task | Positive rows |\n|---|---|---:|\n| `failure_next_10` | Failure prediction, 10 steps ahead | 3.25% |\n| `oom_next_10` | OOM prediction, 10 steps ahead | 1.78% |\n| `anomaly` | Gradient anomaly detection | 2.50% |\n| `reproducible` | Run-level classification | 71.01% |\n| `next_gpu_utilization` | GPU utilization forecasting | n/a |\n\n## Column guide\n\n| Column | Meaning |\n|---|---|\n| `loss` | Simulated training loss, at least 0.01. |\n| `gradient_norm` | Simulated size of the gradient vector. Rises before divergence and jumps on anomalies. |\n| `gpu_memory_fraction` | Share of GPU memory in use, 0 to 1. Rises before out-of-memory events. |\n| `gpu_utilization` | Share of time the GPU is busy, 0 to 1. |\n| `cpu_utilization` | Share of CPU in use, 0 to 1. Random noise in this simulator. |\n| `step_seconds` | Duration of the training step in seconds. |\n| `learning_rate` | Optimizer learning rate, constant within a run. |\n| `loss_delta` | Loss minus the previous step's loss. Zero at step 0. |\n| `run_id` | Simulated training run, 0 to 99999. Use it to group rows, not as a model input. |\n| `step` | Training step within the run, 0 to 99. Not a model input. |\n| `source` | Always \"synthetic\". Not a model input. |\n| `failure_next_10` | Target: 1 if a failure happens in the next 10 steps, otherwise 0. |\n| `oom_next_10` | Target: 1 if an out-of-memory failure happens in the next 10 steps, otherwise 0. |\n| `anomaly` | Target: 1 if a gradient spike was injected at this step, otherwise 0. |\n| `reproducible` | Target: simulated run-level reproducibility label, 0 or 1. Mostly random by design. |\n| `next_gpu_utilization` | Target: GPU utilization at the next step. Ignore it where next_gpu_valid is false. |\n| `next_gpu_valid` | False at step 99, which has no next step. |\n\n## Model results\n\nTrainGuard-v1 (Conv1d + GRU, 1,484,293 parameters) on 60,000 held-out test windows:\n\n| Task | TrainGuard-v1 | Best simple baseline |\n|---|---:|---:|\n| Failure (F1) | 0.958 | 0.330 |\n| OOM (F1) | 0.934 | 0.300 |\n| Anomaly (F1) | 1.000 | 0.542 |\n| Reproducibility (F1) | 0.822 | 0.831 |\n| Next GPU utilization (MAE, lower is better) | 0.080 | 0.104 |\n\nThe model does not beat the baseline on reproducibility, because that label is mostly random by design.\n\n## How to use it correctly\n\n- Keep the provided splits. Rows from one run must never appear in two splits.\n- Use only the 8 feature columns as inputs, never `run_id`, `step`, `source` or a target.\n- Report F1, not only accuracy. Failures are rare.\n- Rows after a failure are counterfactual: a real run would have stopped.\n\n## License\n\nApache-2.0.\n",
  "keywords": [
   "tabular",
   "time series analysis",
@@ -61,21 +61,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -114,6 +99,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -154,21 +154,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -207,6 +192,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -247,21 +247,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -300,6 +285,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -340,21 +340,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -393,6 +378,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -433,21 +433,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -486,6 +471,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -526,21 +526,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -579,6 +564,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -619,21 +619,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -672,6 +657,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -712,21 +712,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -765,6 +750,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -805,21 +805,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -858,6 +843,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -898,21 +898,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -951,6 +936,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -991,21 +991,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -1044,6 +1029,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -1084,21 +1084,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -1137,6 +1122,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -1177,21 +1177,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -1230,6 +1215,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -1270,21 +1270,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -1323,6 +1308,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -1363,21 +1363,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -1416,6 +1401,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -1456,21 +1456,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -1509,6 +1494,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -1549,21 +1549,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -1602,6 +1587,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -1642,21 +1642,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -1695,6 +1680,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -1735,21 +1735,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -1788,6 +1773,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -1828,21 +1828,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -1881,6 +1866,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -1921,21 +1921,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -1974,6 +1959,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -2014,21 +2014,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -2067,6 +2052,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -2107,21 +2107,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -2160,6 +2145,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -2200,21 +2200,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -2253,6 +2238,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -2293,21 +2293,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -2346,6 +2331,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -2386,21 +2386,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -2439,6 +2424,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -2479,21 +2479,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -2532,6 +2517,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -2572,21 +2572,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -2625,6 +2610,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -2665,21 +2665,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -2718,6 +2703,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -2758,21 +2758,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -2811,6 +2796,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -2851,21 +2851,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -2904,6 +2889,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -2944,21 +2944,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -2997,6 +2982,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -3037,21 +3037,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -3090,6 +3075,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -3130,21 +3130,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -3183,6 +3168,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -3223,21 +3223,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -3276,6 +3261,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -3316,21 +3316,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -3369,6 +3354,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -3409,21 +3409,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -3462,6 +3447,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -3502,21 +3502,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -3555,6 +3540,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -3595,21 +3595,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -3648,6 +3633,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -3688,21 +3688,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -3741,6 +3726,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -3781,21 +3781,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -3834,6 +3819,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -3874,21 +3874,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -3927,6 +3912,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -3967,21 +3967,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -4020,6 +4005,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -4060,21 +4060,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -4113,6 +4098,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -4153,21 +4153,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -4206,6 +4191,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -4246,21 +4246,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -4299,6 +4284,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -4339,21 +4339,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -4392,6 +4377,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -4432,21 +4432,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -4485,6 +4470,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -4525,21 +4525,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -4578,6 +4563,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -4618,21 +4618,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -4671,6 +4656,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -4711,21 +4711,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -4764,6 +4749,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -4804,21 +4804,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -4857,6 +4842,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -4897,21 +4897,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -4950,6 +4935,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -4990,21 +4990,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -5043,6 +5028,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -5083,21 +5083,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -5136,6 +5121,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -5176,21 +5176,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -5229,6 +5214,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -5269,21 +5269,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -5322,6 +5307,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -5362,21 +5362,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -5415,6 +5400,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -5455,21 +5455,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -5508,6 +5493,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -5548,21 +5548,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -5601,6 +5586,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -5641,21 +5641,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -5694,6 +5679,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -5734,21 +5734,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -5787,6 +5772,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -5827,21 +5827,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -5880,6 +5865,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -5920,21 +5920,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -5973,6 +5958,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -6013,21 +6013,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -6066,6 +6051,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -6106,21 +6106,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -6159,6 +6144,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -6199,21 +6199,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -6252,6 +6237,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -6292,21 +6292,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -6345,6 +6330,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -6385,21 +6385,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -6438,6 +6423,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -6478,21 +6478,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -6531,6 +6516,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -6571,21 +6571,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -6624,6 +6609,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -6664,21 +6664,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -6717,6 +6702,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -6757,21 +6757,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -6810,6 +6795,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -6850,21 +6850,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -6903,6 +6888,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -6943,21 +6943,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -6996,6 +6981,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -7036,21 +7036,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -7089,6 +7074,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -7129,21 +7129,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -7182,6 +7167,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -7222,21 +7222,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -7275,6 +7260,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -7315,21 +7315,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -7368,6 +7353,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -7408,21 +7408,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -7461,6 +7446,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -7501,21 +7501,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -7554,6 +7539,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -7594,21 +7594,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -7647,6 +7632,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -7687,21 +7687,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -7740,6 +7725,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -7780,21 +7780,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -7833,6 +7818,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -7873,21 +7873,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -7926,6 +7911,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -7966,21 +7966,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -8019,6 +8004,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -8059,21 +8059,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -8112,6 +8097,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -8152,21 +8152,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -8205,6 +8190,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -8245,21 +8245,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -8298,6 +8283,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -8338,21 +8338,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -8391,6 +8376,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -8431,21 +8431,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -8484,6 +8469,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -8524,21 +8524,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -8577,6 +8562,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -8617,21 +8617,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -8670,6 +8655,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -8710,21 +8710,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -8763,6 +8748,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -8803,21 +8803,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -8856,6 +8841,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -8896,21 +8896,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -8949,6 +8934,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -8989,21 +8989,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -9042,6 +9027,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -9082,21 +9082,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -9135,6 +9120,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -9175,21 +9175,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -9228,6 +9213,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
@@ -9268,21 +9268,6 @@
    "schema": {
     "fields": [
      {
-      "name": "run_id",
-      "type": "numeric",
-      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
-     },
-     {
-      "name": "step",
-      "type": "numeric",
-      "description": "Training step within the run, 0 to 99. Not a model input."
-     },
-     {
-      "name": "source",
-      "type": "string",
-      "description": "Always \"synthetic\". Not a model input."
-     },
-     {
       "name": "loss",
       "type": "numeric",
       "description": "Simulated training loss, at least 0.01."
@@ -9321,6 +9306,21 @@
       "name": "loss_delta",
       "type": "numeric",
       "description": "Loss minus the previous step's loss. Zero at step 0."
+     },
+     {
+      "name": "run_id",
+      "type": "numeric",
+      "description": "Simulated training run, 0 to 99999. Use it to group rows, not as a model input."
+     },
+     {
+      "name": "step",
+      "type": "numeric",
+      "description": "Training step within the run, 0 to 99. Not a model input."
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "Always \"synthetic\". Not a model input."
      },
      {
       "name": "failure_next_10",
