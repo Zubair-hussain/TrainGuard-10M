@@ -47,6 +47,17 @@ Run it from inside the folder: Kaggle's client fails on Windows when the path co
 
 Use at most 5 tags. With 6, the page shows them all but the usability score counts none.
 
+### Fields set on the website
+
+These are not in `dataset-metadata.json`. Edit them on the dataset page:
+
+| Field | Value |
+|---|---|
+| Temporal coverage | 12/21/2026 to 12/21/2026, the date the data was generated |
+| Geospatial coverage | Worldwide, because simulated data has no real location |
+| Collection methodology | How `generate.py` simulates the runs. See [Dataset](dataset.md) |
+| Citations | [References and citation](references.md), and [Cho et al. (2014)](https://arxiv.org/abs/1406.1078) for the GRU |
+
 If you fork the project, change the dataset name in `kaggle_metadata.py` and in this command.
 
 ## Keep the notebook in sync
