@@ -1,0 +1,20 @@
+.deps/
+.tools/
+.python/
+.uv-cache/
+.venv/
+kaggle-output/
+__pycache__/
+data/
+model/
+*.token
+.env
+training-monitor*.log
+training-monitor.pid
+pipeline-status.json
+site/
+.pytest_cache/
+.ruff_cache/
+# Downloaded copies of live Kaggle metadata
+kaggle-live-meta/
+kaggle-metadata/
